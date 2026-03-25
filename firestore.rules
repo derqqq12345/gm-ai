@@ -1,0 +1,155 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ===== Helper Functions =====
+    
+    // 인증 확인
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    // 사용자 소유권 확인
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    // 문서 소유자 확인 (생성 시에는 resource가 없으므로 체크)
+    function isDocumentOwner() {
+      return isAuthenticated() && 
+             request.auth.uid == resource.data.userId;
+    }
+    
+    // 생성 시 소유자 확인
+    function isCreatingOwnDocument() {
+      return isAuthenticated() && 
+             request.auth.uid == request.resource.data.userId;
+    }
+    
+    // 데이터 유효성 검증
+    function isValidUser() {
+      let data = request.resource.data;
+      return data.uid == request.auth.uid &&
+             data.email == request.auth.token.email &&
+             data.keys().hasAll(['uid', 'email', 'createdAt', 'updatedAt']);
+    }
+    
+    function isValidConversation() {
+      let data = request.resource.data;
+      return data.userId == request.auth.uid &&
+             data.title is string &&
+             data.title.size() <= 200 &&
+             data.messageCount >= 0;
+    }
+    
+    function isValidMessage() {
+      let data = request.resource.data;
+      return data.role in ['user', 'assistant', 'system'] &&
+             data.content is string &&
+             data.content.size() <= 10000;
+    }
+    
+    // ===== Collection Rules =====
+    
+    // Users collection
+    match /users/{userId} {
+      // 읽기: 본인만 가능
+      allow read: if isOwner(userId);
+      
+      // 생성: 본인 문서만 생성 가능, 유효성 검증
+      allow create: if isOwner(userId) && isValidUser();
+      
+      // 수정: 본인만 가능, uid/email 변경 불가
+      allow update: if isOwner(userId) && 
+                      request.resource.data.uid == resource.data.uid &&
+                      request.resource.data.email == resource.data.email;
+      
+      // 삭제: 본인만 가능
+      allow delete: if isOwner(userId);
+    }
+    
+    // Conversations collection
+    match /conversations/{conversationId} {
+      // 읽기: 소유자만 가능
+      allow read: if isAuthenticated() && 
+                    (resource.data.userId == request.auth.uid);
+      
+      // 생성: 인증된 사용자, 본인 문서만, 유효성 검증
+      allow create: if isAuthenticated() && 
+                      request.resource.data.userId == request.auth.uid &&
+                      isValidConversation();
+      
+      // 수정: 소유자만, userId 변경 불가
+      allow update: if isAuthenticated() &&
+                      resource.data.userId == request.auth.uid &&
+                      request.resource.data.userId == resource.data.userId;
+      
+      // 삭제: 소유자만
+      allow delete: if isAuthenticated() &&
+                      resource.data.userId == request.auth.uid;
+      
+      // Messages subcollection
+      match /messages/{messageId} {
+        // 대화 소유자 가져오기
+        function getConversation() {
+          return get(/databases/$(database)/documents/conversations/$(conversationId)).data;
+        }
+        
+        // 대화 소유자 확인
+        function isConversationOwner() {
+          return isAuthenticated() && 
+                 getConversation().userId == request.auth.uid;
+        }
+        
+        // 읽기: 대화 소유자만
+        allow read: if isConversationOwner();
+        
+        // 생성: 대화 소유자만, 유효성 검증
+        allow create: if isConversationOwner() && 
+                        isValidMessage();
+        
+        // 수정: 대화 소유자만, 메타데이터만 수정 가능
+        allow update: if isConversationOwner() &&
+                        request.resource.data.content == resource.data.content &&
+                        request.resource.data.role == resource.data.role;
+        
+        // 삭제: 대화 소유자만
+        allow delete: if isConversationOwner();
+      }
+    }
+    
+    // 플러그인 컬렉션
+    match /plugins/{pluginDoc} {
+      // 사용자는 자신의 플러그인만 읽을 수 있음
+      allow read: if isAuthenticated() && 
+                    resource.data.userId == request.auth.uid;
+      
+      // 사용자는 자신의 플러그인만 생성할 수 있음
+      allow create: if isAuthenticated() && 
+                      request.resource.data.userId == request.auth.uid;
+      
+      // 사용자는 자신의 플러그인만 업데이트할 수 있음
+      allow update: if isAuthenticated() && 
+                      resource.data.userId == request.auth.uid;
+      
+      // 사용자는 자신의 플러그인만 삭제할 수 있음
+      allow delete: if isAuthenticated() && 
+                      resource.data.userId == request.auth.uid;
+    }
+    
+    // 플러그인 레지스트리 (공개 플러그인 목록)
+    match /plugin_registry/{pluginId} {
+      // 모든 인증된 사용자가 읽을 수 있음
+      allow read: if isAuthenticated();
+      
+      // 관리자만 쓸 수 있음 (나중에 구현)
+      allow write: if false;
+    }
+    
+    // System settings (관리자 전용)
+    match /systemSettings/{document=**} {
+      allow read: if isAuthenticated();
+      allow write: if false;  // API를 통해서만 수정
+    }
+  }
+}

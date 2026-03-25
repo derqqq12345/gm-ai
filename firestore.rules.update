@@ -1,0 +1,31 @@
+// Firebase Firestore Security Rules에 추가할 플러그인 규칙
+// 기존 firestore.rules 파일에 아래 내용을 추가하세요:
+
+// 플러그인 컬렉션 규칙
+match /plugins/{pluginDoc} {
+  // 사용자는 자신의 플러그인만 읽을 수 있음
+  allow read: if request.auth != null 
+    && resource.data.userId == request.auth.uid;
+  
+  // 사용자는 자신의 플러그인만 생성할 수 있음
+  allow create: if request.auth != null 
+    && request.resource.data.userId == request.auth.uid;
+  
+  // 사용자는 자신의 플러그인만 업데이트할 수 있음
+  allow update: if request.auth != null 
+    && resource.data.userId == request.auth.uid;
+  
+  // 사용자는 자신의 플러그인만 삭제할 수 있음
+  allow delete: if request.auth != null 
+    && resource.data.userId == request.auth.uid;
+}
+
+// 플러그인 레지스트리 (공개 플러그인 목록)
+match /plugin_registry/{pluginId} {
+  // 모든 인증된 사용자가 읽을 수 있음
+  allow read: if request.auth != null;
+  
+  // 관리자만 쓸 수 있음 (나중에 구현)
+  allow write: if false;
+}
+

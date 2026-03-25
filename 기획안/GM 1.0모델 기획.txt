@@ -1,0 +1,228 @@
+🔥 GM 1.0 — 최종 기획서 (현실 구현 기준)
+📌 프로젝트명
+GM 1.0
+
+기억하고, 생각하고, 진화하는 개인 AI
+
+ChatGPT 대체가 아니라
+차세대 구조 AI
+
+🎯 GM 1.0 목표 (절대 흔들리지마)
+
+GM 1.0은:
+
+❌ 똑똑한 챗봇
+⭕ 축적되는 지능
+
+유저가 쓸수록
+AI가 진화해야 한다.
+
+🧠 핵심 철학 (이게 전부임)
+기존 AI
+질문 → 답 → 끝
+
+GM AI
+질문 → 사고 → 답 → 반성 → 기억 → 진화
+
+🧠 GM 1.0 핵심 기능 5개
+
+이 5개만 성공하면
+ChatGPT랑 포지션 달라짐.
+
+1️⃣ 장기 기억 시스템 (핵심)
+
+Firebase 기반 영구 기억.
+
+저장 종류
+users/
+memories/
+knowledge/
+beliefs/
+mistakes/
+
+예시
+유저는 게임개발자
+→ 기술 설명 깊게
+
+유저는 반복설명 싫어
+→ 요약형 답
+
+
+AI가 사람을 이해.
+
+2️⃣ 사고 엔진 (GM 핵심)
+
+LLM은 말 생성기일 뿐.
+
+GM은:
+
+먼저 생각 → 그 다음 말
+
+사고 흐름
+1. 질문 분석
+2. 의도 파악
+3. 관련 기억 검색
+4. 논리 생성
+5. 답 생성
+6. 자기 평가
+7. 기억 저장
+
+
+이 구조 없으면
+그냥 챗봇임.
+
+3️⃣ 자기 진화 시스템
+
+이게 GM의 영혼.
+
+매 대화 후:
+
+답 평가
+
+틀린 논리 기록
+
+개선 포인트 저장
+
+다음 응답 개선
+
+즉:
+
+GM은 경험 쌓는 AI
+
+4️⃣ 지식 축적 시스템
+
+ChatGPT:
+
+매번 새로 생각
+
+GM:
+
+누적 지능
+
+구조
+knowledge_graph
+concept_memory
+logic_patterns
+user_model
+
+
+AI가 스스로:
+
+“이 개념 전에 연결됐었지”
+
+가능.
+
+5️⃣ 개인화 지능
+
+모든 답이 유저 맞춤.
+
+예:
+
+개발자:
+→ 구조 설명
+
+사업가:
+→ 돈 중심
+
+학생:
+→ 쉽게 설명
+
+자동 진화.
+
+🏗️ 전체 시스템 구조
+
+Firebase 기반 설계.
+
+Frontend (웹)
+ ↓
+GM Core 서버
+ ↓
+Firebase
+ ↓
+자체모델 서버
+
+🧠 GM Core (진짜 핵심)
+modules/
+memory_engine.ts
+reasoning_engine.ts
+reflection_engine.ts
+knowledge_engine.ts
+user_model_engine.ts
+
+
+여기가 GM의 두뇌.
+
+🗂 Firebase 구조
+users
+
+유저 정보
+
+conversations
+
+대화 기록
+
+memories
+
+장기 기억
+
+knowledge
+
+AI 지식
+
+evolution_logs
+
+AI 성장 기록
+
+🧠 Memory 구조
+memory type
+user_trait
+conversation_pattern
+important_fact
+mistake
+insight
+
+
+AI가 점점 똑똑해짐.
+
+🔥 GM 1.0 핵심 차별화
+
+이거 없으면 실패.
+
+❗ 대화할수록 AI가 성장
+❗ 사용자별 다른 AI
+❗ 누적 지능
+❗ 자기 개선
+💻 현실 기술 스택
+프론트
+
+Next.js
+
+백엔드
+
+Node
+
+Firebase
+
+Vector DB (필수)
+
+모델
+
+자체 fine-tune 모델
+또는
+
+오픈모델 (Mistral/Llama)
+
+
+💀 절대 하지마라
+
+망하는 길:
+
+그냥 챗봇
+
+GPT wrapper
+
+캐릭터 AI
+
+감정 AI
+
+그 순간 끝.
